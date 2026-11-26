@@ -13,7 +13,7 @@
 config_version: 1
 cluster: aliyun_h100
 num_gpus: 8
-image: ai-base:starvla-cuda12.8_devel-ubuntu22.04-v5
+image: ai-base:ubuntu22.04-sim5.1.0-lab_2.3.2-ray2.52.0-cu12.8_devel-v3
 experiment_name: dreamzero-rx2-blackbox-lora
 
 shared_workspace: /data/nas_ray/home/siyu.luo/project/dreamzero
@@ -22,7 +22,10 @@ log_folder: logs
 # Wandb: default offline. To go online, set WANDB_API_KEY here and change
 # report_to=wandb + wandb.mode=online in args below.
 os_env_vars:
-  WANDB_MODE: offline
+  WANDB_MODE: online
+  NCCL_SOCKET_IFNAME: eth0
+  NCCL_IB_DISABLE: "1"
+  PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
 
 tasks:
   - name: train
@@ -31,6 +34,7 @@ tasks:
     cmd: >
       set -euo pipefail &&
       cd /data/nas_ray/home/siyu.luo/project/dreamzero &&
+      export WANDB_API_KEY=$(cat /data/nas_ray/home/siyu.luo/.wandb-key) &&
       source .venv/bin/activate &&
       python -c 'import sys, torch; print("py", sys.version.split()[0], "torch", torch.__version__, "cuda", torch.cuda.is_available(), "device_count", torch.cuda.device_count())' &&
       test -d ./checkpoints/DreamZero-AgiBot &&
@@ -45,7 +49,7 @@ tasks:
       train_architecture=lora
       num_frames=33
       action_horizon=24
-      num_views=1
+      num_views=3
       model=dreamzero/vla
       model/dreamzero/action_head=wan_flow_matching_action_tf
       model/dreamzero/transform=dreamzero_cotrain
@@ -58,8 +62,9 @@ tasks:
       save_steps=10000
       training_args.warmup_ratio=0.05
       output_dir=/data/nas_ray/home/siyu.luo/project/dreamzero/checkpoints/dreamzero_rx2_blackbox_lora
-      per_device_train_batch_size=4
-      max_steps=100000
+      per_device_train_batch_size=1
+      training_args.gradient_accumulation_steps=4
+      max_steps=20000
       weight_decay=1e-5
       save_total_limit=10
       upload_checkpoints=false
@@ -69,10 +74,10 @@ tasks:
       dataloader_pin_memory=false
       dataloader_num_workers=1
       image_resolution_width=320
-      image_resolution_height=240
+      image_resolution_height=176
       save_lora_only=true
       max_chunk_size=4
-      frame_seqlen=1200
+      frame_seqlen=880
       save_strategy=steps
       'rx2_blackbox_datasets=[/data/nas_ray/home/siyu.luo/project/dreamzero_datasets/rx2_blackbox/20260820_pick_up_the_bottle_and_put_it_in_the_basket/sortie_0071_0275_train200_30hz_encoder_complete]'
       dit_version=/data/nas_ray/home/siyu.luo/project/dreamzero/checkpoints/Wan2.1-I2V-14B-480P

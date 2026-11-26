@@ -355,6 +355,8 @@ modality_config_rx2_blackbox:
     eval_delta_indices: [0]
     modality_keys:
       - video.ego_view
+      - video.ego_view_2
+      - video.ego_view_3
   state:
     _target_: groot.vla.data.dataset.ModalityConfig
     delta_indices: [0]

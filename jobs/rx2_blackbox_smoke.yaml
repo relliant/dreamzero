@@ -14,7 +14,7 @@
 config_version: 1
 cluster: aliyun_h100
 num_gpus: 1
-image: ai-base:starvla-cuda12.8_devel-ubuntu22.04-v5
+image: ai-base:ubuntu22.04-sim5.1.0-lab_2.3.2-ray2.52.0-cu12.8_devel-v3
 experiment_name: dreamzero-rx2-blackbox-smoke
 
 # code sits on NAS; do NOT upload from local (that would waste time & the
@@ -22,6 +22,10 @@ experiment_name: dreamzero-rx2-blackbox-smoke
 shared_workspace: /data/nas_ray/home/siyu.luo/project/dreamzero
 
 log_folder: logs
+
+os_env_vars:
+  NCCL_SOCKET_IFNAME: eth0
+  NCCL_IB_DISABLE: "1"
 
 tasks:
   - name: smoke
@@ -42,10 +46,11 @@ tasks:
       groot/vla/experiment/experiment.py
       data=dreamzero/rx2_blackbox_relative
       report_to=none
+      wandb_project=dreamzero-rx2-blackbox-smoke
       train_architecture=lora
       num_frames=33
       action_horizon=24
-      num_views=1
+      num_views=3
       model=dreamzero/vla
       model/dreamzero/action_head=wan_flow_matching_action_tf
       model/dreamzero/transform=dreamzero_cotrain
@@ -62,7 +67,7 @@ tasks:
       weight_decay=1e-5
       save_strategy=no
       save_steps=999999
-      save_total_limit=1
+      save_total_limit=5
       upload_checkpoints=false
       bf16=true
       tf32=true
@@ -70,10 +75,10 @@ tasks:
       dataloader_pin_memory=false
       dataloader_num_workers=0
       image_resolution_width=320
-      image_resolution_height=240
+      image_resolution_height=176
       save_lora_only=true
       max_chunk_size=4
-      frame_seqlen=1200
+      frame_seqlen=880
       'rx2_blackbox_datasets=[/data/nas_ray/home/siyu.luo/project/dreamzero_datasets/rx2_blackbox/20260820_pick_up_the_bottle_and_put_it_in_the_basket/sortie_0071_0275_train200_30hz_encoder_complete]'
       dit_version=/data/nas_ray/home/siyu.luo/project/dreamzero/checkpoints/Wan2.1-I2V-14B-480P
       text_encoder_pretrained_path=/data/nas_ray/home/siyu.luo/project/dreamzero/checkpoints/Wan2.1-I2V-14B-480P/models_t5_umt5-xxl-enc-bf16.pth

@@ -107,8 +107,14 @@ def build_modality_json(info: dict) -> dict:
         "action": {
             name: spec(col, 0, dim) for name, (col, dim) in ACTION_COLUMNS.items()
         },
+        # DreamZero-AgiBot pretrained expects num_views=3 (agibot has 3 cameras).
+        # rx2_blackbox has 1 physical camera; alias it 3x so the loader emits 3
+        # views (each with its own positional encoding). LoRA fine-tune can
+        # adapt to this "same content in 3 slots" setup.
         "video": {
             "ego_view": {"original_key": VIDEO_KEY},
+            "ego_view_2": {"original_key": VIDEO_KEY},
+            "ego_view_3": {"original_key": VIDEO_KEY},
         },
         # task text is stored in tasks.jsonl and resolved via task_index by the
         # loader (lerobot.py:1693 auto-lookup for numeric annotation columns).
